@@ -1,6 +1,6 @@
 # Spese di viaggio
 
-App open source per tenere le spese di viaggio. Scrivi "kebab 10 euro" in chat e la spesa va nella categoria giusta, con i totali aggiornati.
+App open source per tenere le spese di viaggio. Scrivi "pizza 10 euro" in chat e la spesa va nella categoria giusta, con i totali aggiornati.
 
 - Un riquadro per ogni viaggio, con foto e totale
 - Categorie: trasporti, cibo, attrazioni, souvenir, volo, hotel, altro
@@ -36,12 +36,12 @@ Apri il link dal telefono e scegli **Aggiungi a schermata Home**. Chi usa il tuo
 
 | Per | Esempi |
 | --- | --- |
-| Aggiungere | `kebab 10 euro`, `taxi 20, museo 12`, `3 birre da 4 euro`, `cena 60 diviso 3` |
+| Aggiungere | `pizza 10 euro`, `taxi 20, museo 12`, `3 birre da 4 euro`, `cena 60 diviso 3` |
 | Sommare un pasto | `colazione 6 e tè 5` |
 | Segnare come pagato | `hotel 115 euro, prenotato`, `hotel pagato` |
 | Scegliere la categoria | `poke 12 in cibo`, `sposta poke in cibo` |
-| Correggere | `cambia kebab a 12`, `kebab 12 invece di 10`, `togli kebab`, `annulla` |
-| Debiti | `devo 30 ad Ali`, `Marta mi deve 20`, `ho saldato con Ali` |
+| Correggere | `cambia pizza a 12`, `pizza 12 invece di 10`, `togli pizza`, `annulla` |
+| Debiti | `devo 30 ad Marco`, `Marta mi deve 20`, `ho saldato con Marco` |
 | Totali | `quanto ho speso?`, `quanto ho speso per il cibo?` |
 
 I messaggi sono letti con regole fisse, quindi le frasi molto libere possono non essere capite. Gli importi sono solo in euro. Una parola sconosciuta finisce in Altro: se la sposti, l'app se ne ricorda la volta dopo.
