@@ -22,6 +22,15 @@ npm run dev
 
 L'app si apre su http://localhost:5199. Le volte successive basta `npm run dev`.
 
+## Usarla sul telefono
+
+Apri https://moraaad.github.io/Spese-Viaggi/ e aggiungi l'app alla schermata Home:
+
+- **iPhone:** in Safari, **Condividi → Aggiungi alla schermata Home**. Poi apri l'app sempre da quell'icona, perché può avere dati separati da Safari.
+- **Android:** in Chrome, **menu ⋮ → Aggiungi a schermata Home** o **Installa app**.
+
+I viaggi non si sincronizzano tra PC e telefono. Per spostarli usa **Esporta backup** e **Importa backup** nella Home.
+
 ## Cosa scrivere in chat
 
 | Per | Esempi |
@@ -31,7 +40,7 @@ L'app si apre su http://localhost:5199. Le volte successive basta `npm run dev`.
 | Segnare come pagato | `hotel 115 euro, prenotato`, `hotel pagato` |
 | Scegliere la categoria | `poke 12 in cibo`, `sposta poke in cibo` |
 | Correggere | `cambia pizza a 12`, `pizza 12 invece di 10`, `togli pizza`, `annulla` |
-| Debiti | `devo 30 ad Marco`, `Marta mi deve 20`, `ho saldato con Marco` |
+| Debiti | `devo 30 a Marco`, `Marta mi deve 20`, `ho saldato con Marco` |
 | Totali | `quanto ho speso?`, `quanto ho speso per il cibo?` |
 
 I messaggi sono letti con regole fisse, quindi le frasi molto libere possono non essere capite. Gli importi sono solo in euro. Una parola sconosciuta finisce in Altro: se la sposti, l'app se ne ricorda la volta dopo.
