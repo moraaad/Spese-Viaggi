@@ -22,16 +22,6 @@ npm run dev
 
 L'app si apre su http://localhost:5199. Le volte successive basta `npm run dev`.
 
-## Usarla da telefono
-
-Pubblica la tua copia gratis con GitHub Pages (la repo deve essere pubblica):
-
-1. Fai un fork della repo, o carica il codice in una tua.
-2. In **Settings → Pages**, alla voce **Source**, scegli **GitHub Actions**.
-3. In **Actions**, apri **Pubblica su GitHub Pages** e premi **Run workflow**. Da lì in poi ogni push su `main` aggiorna l'app.
-
-Apri il link dal telefono e scegli **Aggiungi a schermata Home**. Chi usa il tuo link vede solo i propri dati, mai i tuoi.
-
 ## Cosa scrivere in chat
 
 | Per | Esempi |
