@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --color-ink: #1f1b3a;
+  --color-soft: #645f80;
+  --color-line: #e7e4f4;
+  --color-lav: #f1effc;
+  --color-lav-dark: #e4e0f8;
+  --color-pink: #fdeef4;
+  --color-sky: #eaf1ff;
+  --color-main: #4a3d9f;
+  --color-main-dark: #3a2f86;
+  --color-err: #a3262f;
+  --shadow-card: 0 1px 2px #2d23651a, 0 10px 28px #2d236514;
+  --animate-fresh: fresh 2.4s ease-out;
+  @keyframes fresh {
+    from { background: #dcd6f8; }
+  }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  body { @apply bg-white font-sans font-medium text-ink; }
+  h1, h2, h3 { @apply leading-tight font-bold tracking-tight; }
+  button, label[for], a { @apply cursor-pointer; }
+  button:disabled { @apply cursor-default opacity-50; }
+  :focus-visible { outline: 3px solid #8f83e0; outline-offset: 2px; }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-lav px-4.5 font-bold text-main hover:bg-lav-dark;
+}
+@utility btn-main {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-main px-4.5 font-bold text-white hover:bg-main-dark;
+}
+@utility btn-del {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4.5 font-bold text-err hover:bg-red-50;
+}
+@utility field {
+  @apply h-12 w-full min-w-0 rounded-2xl border-[1.5px] border-[#cfc8ee] bg-white px-3.5 font-medium;
+}
+@utility card {
+  @apply rounded-[20px] border border-line bg-white px-4.5 pt-4 pb-2.5 shadow-card;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}
