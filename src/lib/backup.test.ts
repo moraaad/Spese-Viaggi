@@ -16,7 +16,18 @@ it('legge un backup valido', () => {
   expect(b.photos[0].blob.type).toBe('image/png')
 })
 
+it('conserva i pagamenti da iPhone e accetta i backup di prima', () => {
+  const wallet = { merchant: 'Bar', at: '2026-05-01T10:00', draft: true, foreign: '$5.00' }
+  const payment = { key: 'k', tripId: 't', itemId: 'i', merchant: 'Bar', at: '2026-05-01T10:00', amount: null, foreign: '$5.00', category: 'cibo' }
+  const b = readBackup(JSON.stringify({ ...good, items: [{ ...good.items[0], amount: null, wallet }], payments: [payment] }))
+  expect(b.items[0]).toMatchObject({ wallet })
+  expect(b.payments).toEqual([payment])
+  expect(readBackup(JSON.stringify(good)).payments).toEqual([])
+})
+
 it.each([
+  JSON.stringify({ ...good, payments: [{ key: 'k', tripId: 'altro' }] }),
+  JSON.stringify({ ...good, items: [{ ...good.items[0], wallet: { merchant: 'Bar', at: 'ieri', draft: true } }] }),
   'non json', '{}', JSON.stringify({ ...good, version: 9 }),
   JSON.stringify({ ...good, items: [{ ...good.items[0], tripId: 'altro' }] }),
   JSON.stringify({ ...good, items: [{ ...good.items[0], category: 'constructor' }] }),

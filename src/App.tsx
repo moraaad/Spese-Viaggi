@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { Home } from './components/Home.tsx'
 import { TripPage } from './components/TripPage.tsx'
 import { Toast } from './components/Toast.tsx'
+import { startSync } from './lib/cloud.ts'
 import { db } from './lib/db.ts'
 
 const subscribe = (f: () => void) => {
@@ -16,6 +17,7 @@ export function App() {
   const trip = useLiveQuery(async () => (tripId ? ((await db.trips.get(tripId)) ?? null) : null), [tripId])
   const open = trip && trip.id === tripId ? trip : null
 
+  useEffect(startSync, [])
   useEffect(() => {
     document.title = open ? `${open.name} · Spese di viaggio` : 'Spese di viaggio'
   }, [open?.name])

@@ -4,6 +4,7 @@ import { db } from '../lib/db.ts'
 import { euro, sum, toPerson, tripDates } from '../lib/format.ts'
 import { isDebt, isExpense, type Trip } from '../lib/types.ts'
 import { Chat } from './Chat.tsx'
+import { Drafts } from './Drafts.tsx'
 import { Cover } from './Image.tsx'
 import { ItemDialog } from './ItemDialog.tsx'
 import { Ledger } from './Ledger.tsx'
@@ -14,10 +15,11 @@ import { TripDialog } from './TripDialog.tsx'
 export function TripPage({ trip }: { trip: Trip }) {
   const items = useLiveQuery(() => db.items.where({ tripId: trip.id }).sortBy('createdAt'), [trip.id])
   const photos = useLiveQuery(() => db.photos.where({ tripId: trip.id }).sortBy('createdAt'), [trip.id])
+  const payments = useLiveQuery(() => db.payments.where({ tripId: trip.id }).toArray(), [trip.id])
   const [editTrip, setEditTrip] = useState(false)
   const [itemId, setItemId] = useState<string | null>(null)
   const [photoId, setPhotoId] = useState<string | null>(null)
-  if (!items || !photos) return null
+  if (!items || !photos || !payments) return null
 
   const expenses = items.filter(isExpense)
   const debts = items.filter(isDebt)
@@ -56,6 +58,7 @@ export function TripPage({ trip }: { trip: Trip }) {
           </div>
         </div>
         <div className="px-[max(2.5vw,16px)] pt-6 pb-10">
+          <Drafts trip={trip} items={items} payments={payments} onOpen={setItemId} />
           <Ledger items={items} photos={photos} onOpen={setItemId} />
           <section className="mt-7">
             <div className="mb-3 flex items-center justify-between gap-2.5">

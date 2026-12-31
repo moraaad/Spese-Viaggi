@@ -1,5 +1,5 @@
 import { db } from './db.ts'
-import { ARTS, CATEGORIES, type Item, type Message, type Photo, type Trip } from './types.ts'
+import { ARTS, CATEGORIES, type Item, type Message, type Payment, type Photo, type Trip, type Wallet } from './types.ts'
 
 const FORMAT = 'spese-viaggio'
 
@@ -12,8 +12,8 @@ const toDataUrl = (blob: Blob) =>
   })
 
 export async function exportBackup(): Promise<Blob> {
-  const [trips, items, photos, messages] = await db.transaction('r', db.trips, db.items, db.photos, db.messages, () =>
-    Promise.all([db.trips.toArray(), db.items.toArray(), db.photos.toArray(), db.messages.toArray()]),
+  const [trips, items, photos, messages, payments] = await db.transaction('r', db.trips, db.items, db.photos, db.messages, db.payments, () =>
+    Promise.all([db.trips.toArray(), db.items.toArray(), db.photos.toArray(), db.messages.toArray(), db.payments.toArray()]),
   )
   const data = {
     format: FORMAT,
@@ -22,6 +22,7 @@ export async function exportBackup(): Promise<Blob> {
     items,
     photos: await Promise.all(photos.map(async (p) => ({ ...p, blob: await toDataUrl(p.blob) }))),
     messages: messages.map(({ undo: _undo, added: _added, pending: _pending, ...m }) => m),
+    payments,
   }
   return new Blob([JSON.stringify(data)], { type: 'application/json' })
 }
@@ -31,6 +32,7 @@ export interface Backup {
   items: Item[]
   photos: Photo[]
   messages: Message[]
+  payments: Payment[]
 }
 
 type Raw = Record<string, unknown>
@@ -53,6 +55,11 @@ const time = (v: unknown): number => {
 const date = (v: unknown) => {
   const s = text(v, 10)
   check(s === '' || /^\d{4}-\d\d-\d\d$/.test(s))
+  return s
+}
+const localTime = (v: unknown) => {
+  const s = text(v, 16)
+  check(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s))
   return s
 }
 const image = (v: unknown): Blob => {
@@ -87,6 +94,21 @@ export function readBackup(json: string): Backup {
       check(Number.isSafeInteger(v) && (v as number) >= 0)
       return v as number
     }
+    const cents = (v: unknown) => (v === null ? null : amount(v))
+    const category = (v: unknown) => {
+      check(Object.hasOwn(CATEGORIES, text(v)))
+      return v as keyof typeof CATEGORIES
+    }
+    const wallet = (v: unknown): Wallet => {
+      check(v && typeof v === 'object')
+      const w = v as Raw
+      check(typeof w.draft === 'boolean')
+      return {
+        merchant: text(w.merchant, 90), at: localTime(w.at), draft: w.draft as boolean,
+        ...(w.foreign === undefined ? {} : { foreign: text(w.foreign, 40) }),
+        ...(w.twin === undefined ? {} : { twin: text(w.twin, 90) }),
+      }
+    }
     return {
       trips,
       items: list(raw.items).map((i): Item => {
@@ -95,10 +117,10 @@ export function readBackup(json: string): Backup {
           check(i.direction === 'devo' || i.direction === 'mi_deve')
           return { ...base, kind: 'debito', amount: amount(i.amount), direction: i.direction as 'devo' | 'mi_deve' }
         }
-        check(i.kind === 'spesa' && Object.hasOwn(CATEGORIES, text(i.category)) && typeof i.paid === 'boolean')
+        check(i.kind === 'spesa' && typeof i.paid === 'boolean')
         return {
-          ...base, kind: 'spesa', amount: i.amount === null ? null : amount(i.amount),
-          category: i.category as keyof typeof CATEGORIES, paid: i.paid as boolean,
+          ...base, kind: 'spesa', amount: cents(i.amount), category: category(i.category), paid: i.paid as boolean,
+          ...(i.wallet === undefined ? {} : { wallet: wallet(i.wallet) }),
         }
       }),
       photos: list(raw.photos).map((p) => ({
@@ -108,6 +130,11 @@ export function readBackup(json: string): Backup {
         check(m.role === 'me' || m.role === 'app')
         return { id: id(m.id), tripId: tripId(m.tripId), role: m.role as Message['role'], text: text(m.text, 20000), createdAt: time(m.createdAt) }
       }),
+      // I backup fatti prima dei pagamenti da iPhone non hanno questo elenco.
+      payments: list(raw.payments ?? []).map((p) => ({
+        key: text(p.key, 200), tripId: tripId(p.tripId), itemId: id(p.itemId), merchant: text(p.merchant, 90), at: localTime(p.at),
+        amount: cents(p.amount), category: category(p.category), ...(p.foreign === undefined ? {} : { foreign: text(p.foreign, 40) }),
+      })),
     }
   } catch {
     throw new Error('Questo file non è un backup valido di Spese di viaggio.')
@@ -116,11 +143,12 @@ export function readBackup(json: string): Backup {
 
 /** Sostituisce per intero i viaggi presenti nel backup. Gli altri restano come sono. */
 export const importBackup = (b: Backup) =>
-  db.transaction('rw', db.trips, db.items, db.photos, db.messages, async () => {
+  db.transaction('rw', db.trips, db.items, db.photos, db.messages, db.payments, async () => {
     const ids = b.trips.map((t) => t.id)
-    for (const table of [db.items, db.photos, db.messages]) await table.where('tripId').anyOf(ids).delete()
+    for (const table of [db.items, db.photos, db.messages, db.payments]) await table.where('tripId').anyOf(ids).delete()
     await db.trips.bulkPut(b.trips)
     await db.items.bulkPut(b.items)
     await db.photos.bulkPut(b.photos)
     await db.messages.bulkPut(b.messages)
+    await db.payments.bulkPut(b.payments)
   })

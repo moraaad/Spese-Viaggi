@@ -2,13 +2,14 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
 import { parseMessage } from './parse.ts'
 import { makePlan } from './plan.ts'
 import { capitalize } from './format.ts'
-import type { Change, Item, Message, Photo, Trip } from './types.ts'
+import type { Change, Item, Message, Payment, Photo, Trip } from './types.ts'
 
 export const db = new Dexie('spese-viaggio') as Dexie & {
   trips: EntityTable<Trip, 'id'>
   items: Table<Item, string>
   photos: EntityTable<Photo, 'id'>
   messages: EntityTable<Message, 'id'>
+  payments: EntityTable<Payment, 'key'>
 }
 // Per cambiare lo schema aggiungi una version(2): non modificare questa, o i dati già salvati si perdono.
 db.version(1).stores({
@@ -17,6 +18,9 @@ db.version(1).stores({
   photos: 'id, tripId, itemId, createdAt',
   messages: 'id, tripId, createdAt',
 })
+
+// Versione 2: pagamenti importati da iPhone. Le altre tabelle restano come sono.
+db.version(2).stores({ payments: 'key, tripId' })
 
 export const newId = () => crypto.randomUUID()
 
@@ -75,8 +79,8 @@ export async function saveTrip(data: Omit<Trip, 'id' | 'createdAt'>, id?: string
 }
 
 export const deleteTrip = (id: string) =>
-  db.transaction('rw', db.trips, db.items, db.photos, db.messages, async () => {
-    for (const table of [db.items, db.photos, db.messages]) await table.where({ tripId: id }).delete()
+  db.transaction('rw', db.trips, db.items, db.photos, db.messages, db.payments, async () => {
+    for (const table of [db.items, db.photos, db.messages, db.payments]) await table.where({ tripId: id }).delete()
     await db.trips.delete(id)
   })
 

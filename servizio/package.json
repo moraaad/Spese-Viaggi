@@ -1,0 +1,21 @@
+{
+  "name": "spese-viaggi-servizio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "node --test prova.mjs",
+    "accedi": "wrangler login",
+    "pubblica": "wrangler deploy",
+    "codice": "wrangler secret put CODICI"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
+  }
+}

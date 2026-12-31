@@ -7,9 +7,10 @@ App open source per tenere le spese di viaggio. Scrivi "pizza 10 euro" in chat e
 - Voci già pagate o prenotate mostrate barrate
 - Foto collegate alle spese
 - Debiti con altre persone, fuori dai totali
+- Pagamenti fatti con iPhone aggiunti da soli, da confermare o escludere (facoltativo)
 - Funziona anche offline e si installa su PC e telefono
 
-Nessun account, nessun server, nessuna AI: **i dati restano nel browser del tuo dispositivo**.
+Nessun account, nessun server, nessuna AI: **i dati restano nel browser del tuo dispositivo**. Solo se attivi i pagamenti automatici, negozio, importo e data passano dal tuo servizio personale.
 
 ## Usarla sul PC
 
@@ -30,6 +31,14 @@ Apri https://moraaad.github.io/Spese-Viaggi/ e aggiungi l'app alla schermata Hom
 - **Android:** in Chrome, **menu ⋮ → Aggiungi a schermata Home** o **Installa app**.
 
 I viaggi non si sincronizzano tra PC e telefono. Per spostarli usa **Esporta backup** e **Importa backup** nella Home.
+
+## Pagamenti automatici da iPhone
+
+Facoltativo: paghi con Apple Pay e trovi la spesa nel viaggio in corso, da confermare, modificare o escludere. Serve un piccolo servizio online, gratuito, da pubblicare sul tuo account Cloudflare: i passi sono in [servizio/README.md](servizio/README.md). Poi, nella Home, tocca **Pagamenti automatici**.
+
+- Entrano solo i pagamenti fatti tra l'inizio e la fine di un viaggio.
+- Contano subito nel totale e restano **da confermare** finché non decidi.
+- Carta fisica e contanti si scrivono in chat.
 
 ## Cosa scrivere in chat
 
@@ -61,6 +70,9 @@ npm run preview # prova la build, su http://localhost:4199
 
 - `src/lib/parse.ts`: dal messaggio alle azioni. Per far riconoscere una parola nuova aggiungila a `KEYWORDS`.
 - `src/lib/plan.ts`: dalle azioni alle modifiche, con risposta e annullamento.
+- `src/lib/cloud.ts`: ritira i pagamenti dal servizio.
+- `src/lib/payments.ts`: dai pagamenti alle spese da confermare.
+- `servizio/`: il servizio per Cloudflare Workers, con dipendenze e test a parte.
 - `src/lib/db.ts`: database locale.
 - `src/components/`: schermate.
 

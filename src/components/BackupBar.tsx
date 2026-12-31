@@ -31,7 +31,7 @@ export function BackupBar({ empty }: { empty: boolean }) {
 
   return (
     <footer className="mt-10 flex flex-wrap items-center gap-2.5 border-t border-line py-6 text-[15px] text-soft">
-      <p className="grow basis-72">I dati restano solo su questo dispositivo. Fai un backup ogni tanto, o per passarli su un altro.</p>
+      <p className="grow basis-72">I viaggi restano solo su questo dispositivo. Fai un backup ogni tanto, o per passarli su un altro.</p>
       {!empty && <button className="btn" onClick={save}>Esporta backup</button>}
       <button className="btn" onClick={() => input.current!.click()}>Importa backup</button>
       <input

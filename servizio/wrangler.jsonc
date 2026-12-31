@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "spese-viaggi",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // Il database viene creato da solo alla prima pubblicazione.
+  "d1_databases": [{ "binding": "DB" }],
+  // Pulizia notturna dei pagamenti più vecchi di 30 giorni.
+  "triggers": { "crons": ["0 3 * * *"] }
+}

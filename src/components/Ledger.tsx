@@ -30,7 +30,7 @@ export function Ledger({ items, photos, onOpen }: { items: Item[]; photos: Photo
       <li key={item.id}>
         <button className={`${ROW} hover:bg-lav ${sub ? 'pl-3.5 text-[15px]' : ''} ${fresh.has(item.id) ? 'animate-fresh' : ''}`} title="Modifica" onClick={() => onOpen(item.id)}>
           {pics.length > 0 && <img className="size-8 rounded-lg object-cover" alt={`${pics.length} foto`} src={blobUrl(pics.at(-1)!.id, pics.at(-1)!.blob)} />}
-          <span className={`grow wrap-anywhere ${struck}`}>{label}</span>
+          <span className={`grow wrap-anywhere ${struck}`}>{label}{isExpense(item) && item.wallet?.draft && <small className="block text-soft">da confermare</small>}</span>
           <span className={`font-bold whitespace-nowrap tabular-nums ${struck}`}>{item.amount != null && euro(item.amount)}</span>
           <Icon name="modifica" className="size-4 text-[#8a83b5]" />
         </button>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { sync } from '../lib/cloud.ts'
 import { deleteTrip, newId, saveTrip, shrink } from '../lib/db.ts'
 import { ARTS, type Art, type Trip } from '../lib/types.ts'
 import { artUrl, blobUrl } from './Image.tsx'
@@ -24,6 +25,7 @@ export function TripDialog({ trip, onClose, onCreated }: { trip?: Trip; onClose:
     try {
       const cover = useOwn && own ? own : { cover: undefined, coverKey: undefined }
       const id = await saveTrip({ name: name.trim(), from, to, art, ...cover }, trip?.id)
+      void sync() // Con le nuove date può entrare un pagamento in attesa.
       onClose()
       if (!trip) onCreated?.(id)
     } catch (e) {

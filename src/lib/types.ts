@@ -43,6 +43,32 @@ export interface Expense extends Entry {
   category: Category
   /** Già pagata o prenotata: mostrata barrata */
   paid: boolean
+  /** Presente se la spesa arriva dall'automazione di iPhone */
+  wallet?: Wallet
+}
+export interface Wallet {
+  /** Nome del negozio come arriva da Wallet: resta uguale anche se rinomini la voce */
+  merchant: string
+  /** Ora locale del pagamento, AAAA-MM-GGTHH:MM */
+  at: string
+  /** Da confermare: conta già nel totale */
+  draft: boolean
+  /** Importo originale se non era in euro */
+  foreign?: string
+  /** Nome della voce che potrebbe essere la stessa spesa */
+  twin?: string
+}
+/** Pagamento già importato. Se la sua voce non c'è più, vuol dire che è stato escluso. */
+export interface Payment {
+  /** Identificativo dato dal servizio */
+  key: string
+  tripId: string
+  itemId: string
+  merchant: string
+  at: string
+  amount: number | null
+  foreign?: string
+  category: Category
 }
 /** Un debito non entra nei totali: è la quota da rendere a qualcuno. */
 export interface Debt extends Entry {

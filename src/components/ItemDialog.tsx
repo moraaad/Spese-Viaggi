@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { db } from '../lib/db.ts'
 import { euro, parseAmount } from '../lib/format.ts'
+import { confirmed, whenPaid } from '../lib/payments.ts'
 import { ALL_CATEGORIES, CATEGORIES, isDebt, isExpense, type Category, type Item, type Photo } from '../lib/types.ts'
 import { Modal, Required } from './Modal.tsx'
 import { PhotoButton } from './PhotoButton.tsx'
@@ -15,13 +16,18 @@ export function ItemDialog({ item, photos, onPhoto, onClose }: { item: Item; pho
   const [sure, setSure] = useState(false)
   const [warning, setWarning] = useState('')
 
+  const wallet = isExpense(item) ? item.wallet : undefined
+
   async function save() {
     const cents = amount.trim() ? parseAmount(amount) : null
     if (!name.trim()) return setWarning('Scrivi un nome.')
     if (cents === undefined || (isDebt(item) && !cents)) return setWarning("Scrivi l'importo così: 12,50")
     try {
       if (isDebt(item)) await db.items.put({ ...item, name: name.trim(), amount: cents! })
-      else await db.items.put({ ...item, name: name.trim(), amount: cents, category, paid })
+      else {
+        const next = { ...item, name: name.trim(), amount: cents, category, paid }
+        await db.items.put(cents == null ? next : confirmed(next))
+      }
       onClose()
     } catch (e) {
       toastError(e, 'Modifica non salvata. Riprova.')
@@ -41,6 +47,7 @@ export function ItemDialog({ item, photos, onPhoto, onClose }: { item: Item; pho
   return (
     <Modal title="Modifica voce" onClose={onClose}>
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
+        {wallet && <p className="text-soft">Pagamento da iPhone: {wallet.merchant}, {whenPaid(wallet.at)}{wallet.foreign && `, ${wallet.foreign}`}</p>}
         <label className="grid gap-1 font-bold">
           <span><Required />Nome</span>
           <input className="field" required maxLength={90} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
@@ -75,7 +82,7 @@ export function ItemDialog({ item, photos, onPhoto, onClose }: { item: Item; pho
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" className="btn-del mr-auto" onClick={remove}>{sure ? 'Conferma eliminazione' : 'Elimina voce'}</button>
           <button type="button" className="btn" onClick={onClose}>Annulla</button>
-          <button className="btn-main">Salva</button>
+          <button className="btn-main">{wallet?.draft ? 'Salva e conferma' : 'Salva'}</button>
         </div>
       </form>
     </Modal>
