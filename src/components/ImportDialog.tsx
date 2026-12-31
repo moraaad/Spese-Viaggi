@@ -126,11 +126,12 @@ const Guide = ({ url, code, open }: { url: string; code: string; open: boolean }
     <ol className="mt-2.5 list-decimal space-y-2 pl-5">
       <li>In <b>Comandi Rapidi</b> crea un'automazione, cerca <b>Wallet</b> e aggiungi l'evento che scatta quando avvicini una carta. Scegli la tua carta.</li>
       <li>Aggiungi il blocco <b>Testo</b> con <b>Data attuale</b>;<b>Esercente</b>;<b>Importo</b>, separati da punto e virgola. Esercente e Importo si scelgono toccando la variabile Transazione.</li>
-      <li>Aggiungi <b>Ottieni contenuti dell'URL</b> e metti questo indirizzo: <button type="button" className="font-bold text-main underline" onClick={() => copy(url)}>copia indirizzo</button></li>
-      <li>Apri le opzioni del blocco: metodo <b>POST</b>, corpo della richiesta <b>JSON</b>.</li>
-      <li>Aggiungi il campo di testo <b>codice</b>, con il tuo codice: <button type="button" className="font-bold text-main underline" onClick={() => copy(code)}>copia codice</button></li>
-      <li>Aggiungi il campo di testo <b>testo</b> e come valore scegli la variabile <b>Testo</b> con l'icona gialla. Non scriverla a mano.</li>
-      <li>Premi <b>▶</b>, torna qui e tocca <b>Controlla ora</b>: deve arrivare una riga con la data.</li>
+      <li>Cerca <b>URL</b>, aggiungi il blocco che si chiama solo <b>URL</b> e incolla l'indirizzo: <span className="break-all">{url}</span> <button type="button" className="font-bold text-main underline" onClick={() => copy(url)}>copia indirizzo</button></li>
+      <li>Sotto, aggiungi <b>Ottieni contenuti dell'URL</b>. Accanto al nome deve comparire <b>URL</b>, non Testo.</li>
+      <li>Apri le opzioni del blocco: metodo <b>POST</b>, corpo della richiesta <b>JSON</b>. Lascia vuote le <b>Intestazioni</b>.</li>
+      <li>Sotto JSON aggiungi un campo di tipo Testo, chiamalo <b>codice</b> e come valore incolla il tuo codice personale. Lo copi da qui: <button type="button" className="font-bold text-main underline" onClick={() => copy(code)}>copia codice</button></li>
+      <li>Aggiungi un altro campo di tipo Testo, chiamalo <b>testo</b> e come valore scegli la variabile <b>Testo</b> con l'icona gialla. Non scriverla a mano e non rinominarla.</li>
+      <li>Premi <b>▶</b> e, se richiesto, scegli <b>Consenti sempre</b>. Poi torna qui e tocca <b>Controlla ora</b>: deve arrivare una riga con la data.</li>
     </ol>
     <p className="mt-2.5">Il codice vale come una password: non condividerlo. Usalo su un solo dispositivo, dall'icona nella Home: il primo che controlla ritira i pagamenti. Carta fisica e contanti si scrivono in chat.</p>
   </details>

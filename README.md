@@ -46,11 +46,12 @@ Il codice vale come una password: non condividerlo.
 
 1. In **Comandi Rapidi** crea un'automazione, cerca **Wallet** e aggiungi l'evento che scatta quando avvicini una carta. Scegli la tua carta.
 2. Aggiungi il blocco **Testo** e inserisci `Data attuale;Esercente;Importo`, separati da punto e virgola. Sono variabili, non parole da scrivere: Esercente e Importo si scelgono toccando la variabile **Transazione**.
-3. Sotto il blocco Testo aggiungi **Ottieni contenuti dell'URL** e incolla l'indirizzo copiato dall'app.
-4. Apri le opzioni del blocco: metodo **POST**, corpo della richiesta **JSON**.
-5. Aggiungi un campo di testo chiamato `codice` e incolla il codice copiato dall'app.
-6. Aggiungi un altro campo di testo chiamato `testo` e come valore scegli la variabile **Testo** con l'icona gialla. Non scriverla a mano.
-7. Premi **▶**, torna nell'app e tocca **Controlla ora**. Deve arrivare una riga con la data e senza negozio: è giusto così, perché non hai pagato davvero.
+3. Cerca **URL**, aggiungi il blocco che si chiama solo **URL** e incolla l'indirizzo copiato dall'app: `https://spese-viaggi.viaggi-app.workers.dev/`.
+4. Sotto, aggiungi **Ottieni contenuti dell'URL**. Accanto al nome deve comparire **URL**, non Testo.
+5. Apri le opzioni del blocco: metodo **POST**, corpo della richiesta **JSON**. Lascia vuote le **Intestazioni**.
+6. Sotto JSON aggiungi un campo di tipo Testo, chiamalo `codice` e come valore incolla il codice copiato dall'app. È personale: ognuno ha il suo.
+7. Aggiungi un altro campo di tipo Testo, chiamalo `testo` e come valore scegli la variabile **Testo** con l'icona gialla. Non scriverla a mano e non rinominarla.
+8. Premi **▶** e, se richiesto, scegli **Consenti sempre**. Poi torna nell'app e tocca **Controlla ora**. Deve arrivare una riga con la data e senza negozio: è giusto così, perché non hai pagato davvero.
 
 ### 3. Usalo in viaggio
 

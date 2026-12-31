@@ -47,6 +47,10 @@ test('un cliente attiva il suo codice da solo, entro il tetto', async () => {
   assert.deepEqual([await waiting(a), await waiting(b)], [['di A'], []])
   assert.equal((await call('GET', undefined, c))[0], 401)
 })
+test('accetta i nomi dei campi con la maiuscola', async () => {
+  assert.equal((await call('POST', { 'Codice ': OTHER, Testo: 'maiuscolo' }))[0], 200)
+  assert.ok((await waiting(OTHER)).includes('maiuscolo'))
+})
 test('rifiuta dati sbagliati', async () => {
   assert.equal((await call('POST', { codice: CODE, testo: '' }))[0], 400)
   assert.equal((await call('POST', { codice: CODE, testo: 'x'.repeat(501) }))[0], 400)

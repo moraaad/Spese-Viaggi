@@ -60,7 +60,9 @@ async function body(request) {
   if (text.length > 60_000) return null
   try {
     const data = JSON.parse(text)
-    return data && typeof data === 'object' ? data : null
+    if (!data || typeof data !== 'object') return null
+    // La tastiera del telefono può scrivere "Testo" o "Codice ": i nomi dei campi valgono lo stesso.
+    return Object.fromEntries(Object.entries(data).map(([key, value]) => [key.trim().toLowerCase(), value]))
   } catch {
     return null
   }
