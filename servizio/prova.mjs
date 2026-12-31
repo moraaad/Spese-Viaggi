@@ -6,7 +6,7 @@ const CODE = 'AAAAA-BBBBB-CCCCC-DDDDD'
 const OTHER = 'EEEEE-FFFFF-GGGGG-HHHHH'
 const server = createTestHarness({
   root: import.meta.dirname,
-  workers: [{ configPath: 'wrangler.jsonc', secrets: { CODICI: `${CODE}, ${OTHER}` } }],
+  workers: [{ configPath: 'wrangler.jsonc', secrets: { CODICI: `${CODE}, ${OTHER}` }, vars: { MASSIMO_PERSONE: '2' } }],
 })
 before(() => server.listen())
 after(() => server.close())
@@ -33,6 +33,19 @@ test('riceve, consegna solo alla propria casella e cancella', async () => {
   assert.equal((await waiting(CODE)).length, 1)
   await call('DELETE', { ids }, CODE)
   assert.deepEqual([await waiting(CODE), await waiting(OTHER)], [[], ['altro']])
+})
+test('un cliente attiva il suo codice da solo, entro il tetto', async () => {
+  const [a, b, c] = ['A', 'B', 'C'].map((x) => `22222-33333-44444-5555${x}`)
+  assert.equal((await call('POST', { codice: a, testo: 'x' }))[0], 401)
+  assert.equal((await call('POST', { registra: true }, 'corto'))[0], 401)
+  assert.equal((await call('POST', { registra: true }, a))[0], 200)
+  assert.equal((await call('POST', { registra: true }, a))[0], 200)
+  assert.equal((await call('POST', { registra: true }, b))[0], 200)
+  assert.equal((await call('POST', { registra: true }, c))[0], 403)
+  assert.equal((await call('POST', { registra: true }, CODE))[0], 200)
+  assert.equal((await call('POST', { codice: a, testo: 'di A' }))[0], 200)
+  assert.deepEqual([await waiting(a), await waiting(b)], [['di A'], []])
+  assert.equal((await call('GET', undefined, c))[0], 401)
 })
 test('rifiuta dati sbagliati', async () => {
   assert.equal((await call('POST', { codice: CODE, testo: '' }))[0], 400)

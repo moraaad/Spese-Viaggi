@@ -3,6 +3,9 @@ import { toast } from '../components/Toast.tsx'
 import { db } from './db.ts'
 import { importRows, sortIncoming, type Incoming, type Row } from './payments.ts'
 
+/** Il servizio pubblicato insieme all'app. Chi copia il progetto può metterci il suo. */
+export const SERVICE = 'https://spese-viaggi.viaggi-app.workers.dev/'
+
 /** Il servizio che riceve i pagamenti dal telefono (cartella servizio/). Resta su questo dispositivo, fuori dal backup. */
 export interface Link {
   url: string
@@ -62,7 +65,7 @@ export function newCode() {
   return code.match(/.{5}/g)!.join('-')
 }
 
-async function call(link: Link, method: 'GET' | 'DELETE', data?: unknown): Promise<unknown> {
+async function call(link: Link, method: 'GET' | 'POST' | 'DELETE', data?: unknown): Promise<unknown> {
   let response: Response
   try {
     response = await fetch(link.url, {
@@ -72,6 +75,7 @@ async function call(link: Link, method: 'GET' | 'DELETE', data?: unknown): Promi
     throw new Error("Non raggiungo il servizio: controlla la connessione e l'indirizzo.")
   }
   if (response.status === 401) throw new Error('Il codice personale non è quello del servizio.')
+  if (response.status === 403) throw new Error('Per ora non ci sono posti liberi. Riprova domani.')
   if (!response.ok) throw new Error('Il servizio non risponde come previsto. Riprova più tardi.')
   return response.json().catch(() => {
     throw new Error("A questo indirizzo non c'è il servizio dei pagamenti.")
@@ -115,6 +119,13 @@ export function sync(): Promise<void> {
     }
   })()
   return running
+}
+
+/** Crea un codice nuovo, lo registra nel servizio e collega l'app. */
+export async function activate() {
+  const link = { url: SERVICE, code: newCode() }
+  await call(link, 'POST', { registra: true })
+  await connect(link)
 }
 
 /** Controlla il collegamento e lo salva solo se funziona. */

@@ -1,41 +1,19 @@
 # Servizio dei pagamenti
 
-Riceve negozio, importo e data dal telefono e li tiene finché l'app non li ha salvati. Usa Cloudflare Workers e D1, che hanno un piano gratuito.
+**Per usare l'app non serve nulla di questa cartella:** i pagamenti automatici si attivano dall'app, come spiegato nel [README principale](../README.md#pagamenti-automatici-da-iphone).
 
-- Entra solo chi ha il codice personale. Nel database finisce la sua impronta, non il codice.
-- Un pagamento viene cancellato appena l'app lo ha salvato, o comunque dopo 30 giorni.
+Qui c'è il codice del servizio, per chi sviluppa. Riceve negozio, importo e data dal telefono e li tiene finché l'app non li ha salvati, al massimo 30 giorni. Usa Cloudflare Workers e D1.
 
-## Pubblicarlo
+- Ogni codice personale vede solo i propri pagamenti. Nel database finisce la sua impronta, non il codice.
+- `MASSIMO_PERSONE` in `wrangler.jsonc` limita quante persone possono attivarlo. `0` chiude le nuove iscrizioni.
 
-Servono un account gratuito su [Cloudflare](https://dash.cloudflare.com/sign-up) e [Node.js](https://nodejs.org) 22.19 o successivo. In un terminale, da questa cartella:
-
-```
-npm install
-npm run accedi
-npm run pubblica
-npm run codice
-```
-
-1. `accedi` apre il browser e chiede di autorizzare Wrangler, lo strumento di Cloudflare.
-2. `pubblica` crea database e servizio. La prima volta può chiederti di scegliere un nome per l'indirizzo `workers.dev`. Alla fine mostra l'indirizzo del servizio.
-3. `codice` chiede il codice personale: crealo nell'app con **Pagamenti automatici → Crea codice**. Mentre lo scrivi non si vede.
-
-Aprendo l'indirizzo nel browser deve comparire "Il servizio è attivo, ma il codice manca o non è giusto".
-
-Per più persone, scrivi più codici separati da virgola: ognuno vede solo i propri pagamenti.
-
-## Come si usa
-
-| Richiesta | Corpo o intestazione | Risultato |
+| Richiesta | Corpo | Risultato |
 | --- | --- | --- |
-| `POST /` | JSON `codice` e `testo`, con testo `data;negozio;importo` | Salva un pagamento |
-| `GET /` | `Authorization: Bearer <codice>` | Pagamenti in attesa |
-| `DELETE /` | Stessa intestazione, JSON `ids` | Cancella quelli salvati |
+| `POST /` | `{ "registra": true }` | Attiva un codice nuovo |
+| `POST /` | `{ "codice": "…", "testo": "data;negozio;importo" }` | Salva un pagamento |
+| `GET /` | | Pagamenti in attesa |
+| `DELETE /` | `{ "ids": ["…"] }` | Cancella quelli già salvati |
 
-## Provarlo sul PC
+Tranne per il salvataggio, il codice va nell'intestazione `Authorization: Bearer <codice>`.
 
-Scrivi `CODICI=un-codice-di-almeno-20-caratteri` in un file `.dev.vars`, poi `npm run dev`. I test si lanciano con `npm test`.
-
-## Toglierlo
-
-`npx wrangler delete` cancella il servizio. Il database si elimina dal pannello di Cloudflare.
+Con Node.js 22.19 o successivo: `npm install`, `npm test` per i test, `npm run dev` per provarlo sul PC, `npm run pubblica` per pubblicarlo.

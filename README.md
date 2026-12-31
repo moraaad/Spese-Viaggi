@@ -10,7 +10,7 @@ App open source per tenere le spese di viaggio. Scrivi "pizza 10 euro" in chat e
 - Pagamenti fatti con iPhone aggiunti da soli, da confermare o escludere (facoltativo)
 - Funziona anche offline e si installa su PC e telefono
 
-Nessun account, nessun server, nessuna AI: **i dati restano nel browser del tuo dispositivo**. Solo se attivi i pagamenti automatici, negozio, importo e data passano dal tuo servizio personale.
+Nessun account, nessun server, nessuna AI: **i dati restano nel browser del tuo dispositivo**. Solo se attivi i pagamenti automatici, negozio, importo e data passano da un servizio online gestito da chi pubblica l'app, che li cancella appena l'app li salva o dopo 30 giorni.
 
 ## Usarla sul PC
 
@@ -34,11 +34,29 @@ I viaggi non si sincronizzano tra PC e telefono. Per spostarli usa **Esporta bac
 
 ## Pagamenti automatici da iPhone
 
-Facoltativo: paghi con Apple Pay e trovi la spesa nel viaggio in corso, da confermare, modificare o escludere. Serve un piccolo servizio online, gratuito, da pubblicare sul tuo account Cloudflare: i passi sono in [servizio/README.md](servizio/README.md). Poi, nella Home, tocca **Pagamenti automatici**.
+Paghi con Apple Pay, apri l'app e trovi la spesa già nel viaggio. Tu la confermi, la modifichi o la escludi. È facoltativo e gratuito.
 
-- Entrano solo i pagamenti fatti tra l'inizio e la fine di un viaggio.
-- Contano subito nel totale e restano **da confermare** finché non decidi.
-- Carta fisica e contanti si scrivono in chat.
+### 1. Attiva nell'app
+
+Apri l'app dall'icona nella Home e tocca **Pagamenti automatici → Attiva**. Si apre la guida, con i pulsanti **copia indirizzo** e **copia codice** che servono tra poco.
+
+Il codice vale come una password: non condividerlo.
+
+### 2. Prepara l'iPhone, una volta sola
+
+1. In **Comandi Rapidi** crea un'automazione, cerca **Wallet** e aggiungi l'evento che scatta quando avvicini una carta. Scegli la tua carta.
+2. Aggiungi il blocco **Testo** e inserisci `Data attuale;Esercente;Importo`, separati da punto e virgola. Sono variabili, non parole da scrivere: Esercente e Importo si scelgono toccando la variabile **Transazione**.
+3. Sotto il blocco Testo aggiungi **Ottieni contenuti dell'URL** e incolla l'indirizzo copiato dall'app.
+4. Apri le opzioni del blocco: metodo **POST**, corpo della richiesta **JSON**.
+5. Aggiungi un campo di testo chiamato `codice` e incolla il codice copiato dall'app.
+6. Aggiungi un altro campo di testo chiamato `testo` e come valore scegli la variabile **Testo** con l'icona gialla. Non scriverla a mano.
+7. Premi **▶**, torna nell'app e tocca **Controlla ora**. Deve arrivare una riga con la data e senza negozio: è giusto così, perché non hai pagato davvero.
+
+### 3. Usalo in viaggio
+
+Crea un viaggio con data di inizio e di fine. I pagamenti fatti in quei giorni entrano da soli quando apri l'app.
+
+Carta fisica, contanti e pagamenti fatti senza connessione si scrivono in chat.
 
 ## Cosa scrivere in chat
 

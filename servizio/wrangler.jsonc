@@ -1,13 +1,24 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "spese-viaggi",
-  "main": "index.js",
-  "compatibility_date": "2026-12-01",
-  "workers_dev": true,
-  "preview_urls": false,
-  "send_metrics": false,
-  // Il database viene creato da solo alla prima pubblicazione.
-  "d1_databases": [{ "binding": "DB" }],
-  // Pulizia notturna dei pagamenti più vecchi di 30 giorni.
-  "triggers": { "crons": ["0 3 * * *"] }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "spese-viaggi",
+	"main": "index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"send_metrics": false,
+	// Il database viene creato da solo alla prima pubblicazione.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_id": "25394b5f-0073-471d-b3a9-96f276c090c0"
+		}
+	],
+	// Quante persone possono attivare i pagamenti automatici. 0 chiude le nuove iscrizioni.
+	"vars": { "MASSIMO_PERSONE": "100" },
+	// Pulizia notturna dei pagamenti più vecchi di 30 giorni.
+	"triggers": {
+		"crons": [
+			"0 3 * * *"
+		]
+	}
 }

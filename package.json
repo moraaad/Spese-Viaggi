@@ -1,6 +1,6 @@
 {
   "name": "spese-viaggio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "App open source per tenere le spese di viaggio: scrivi in chat, i totali si aggiornano da soli.",
   "license": "MIT",

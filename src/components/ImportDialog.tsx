@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { cleanUrl, connect, disconnect, discard, newCode, sync, useCloud } from '../lib/cloud.ts'
+import { useState } from 'react'
+import { activate, cleanUrl, connect, disconnect, discard, SERVICE, sync, useCloud } from '../lib/cloud.ts'
 import { cost, whenPaid } from '../lib/payments.ts'
 import { Modal, Required } from './Modal.tsx'
 import { toast, toastError } from './Toast.tsx'
@@ -9,65 +9,72 @@ const copy = (text: string) =>
 
 export function ImportDialog({ onClose }: { onClose: () => void }) {
   const { link } = useCloud()
+  // Appena attivato, la guida è già aperta: è il passo successivo.
+  const [before] = useState(!!link)
   return (
     <Modal title="Pagamenti automatici" onClose={onClose}>
-      {link ? <Connected onClose={onClose} /> : <Setup onClose={onClose} />}
+      {link ? <Connected guide={!before} onClose={onClose} /> : <Setup onClose={onClose} />}
     </Modal>
   )
 }
 
-const DRAFT = 'spese-viaggio:bozza-'
 function Setup({ onClose }: { onClose: () => void }) {
-  // Quello che scrivi resta anche se chiudi l'app per andare a pubblicare il servizio sul PC.
-  const [url, setUrl] = useState(() => localStorage.getItem(DRAFT + 'indirizzo') ?? '')
-  const [code, setCode] = useState(() => localStorage.getItem(DRAFT + 'codice') ?? '')
-  useEffect(() => {
-    localStorage.setItem(DRAFT + 'indirizzo', url)
-    localStorage.setItem(DRAFT + 'codice', code)
-  }, [url, code])
+  const [url, setUrl] = useState(SERVICE)
+  const [code, setCode] = useState('')
   const [warning, setWarning] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function save() {
-    const address = cleanUrl(url)
-    if (!address) return setWarning("Scrivi l'indirizzo del servizio, per esempio spese-viaggi.nome.workers.dev")
-    if (code.replace(/[^a-z0-9]/gi, '').length < 20) return setWarning('Il codice deve avere almeno 20 lettere o numeri.')
+  async function run(work: () => Promise<void>) {
     setBusy(true)
     setWarning('')
     try {
-      await connect({ url: address, code: code.trim() })
-      toast('Collegato.')
+      await work()
+      toast('Attivato. Ora prepara l\'iPhone.')
     } catch (e) {
-      setWarning(e instanceof Error ? e.message : 'Collegamento non riuscito. Riprova.')
+      setWarning(e instanceof Error ? e.message : 'Attivazione non riuscita. Riprova.')
       setBusy(false)
     }
   }
+  function reuse() {
+    const address = cleanUrl(url)
+    if (!address) return setWarning("L'indirizzo del servizio non è valido.")
+    if (code.replace(/[^a-z0-9]/gi, '').length < 20) return setWarning('Il codice deve avere almeno 20 lettere o numeri.')
+    void run(() => connect({ url: address, code: code.trim() }))
+  }
   return (
-    <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void save() }}>
-      <p>Paghi con il telefono e trovi la spesa nel viaggio in corso, da confermare. Negozio, importo e data passano dal tuo servizio online, che li cancella quando l'app li ha salvati.</p>
-      <div className="grid gap-1">
-        <label className="font-bold" htmlFor="codice"><Required />Codice personale</label>
-        <input id="codice" className="field" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={100} value={code} onChange={(e) => setCode(e.target.value)} />
-        <div className="mt-1 flex flex-wrap gap-2">
-          <button type="button" className="btn" onClick={() => setCode(newCode())}>Crea codice</button>
-          {code && <button type="button" className="btn" onClick={() => copy(code)}>Copia codice</button>}
-        </div>
-        <p className="text-[15px] text-soft">È lo stesso codice da dare al servizio e all'automazione. Vale come una password: non condividerlo.</p>
-      </div>
-      <label className="grid gap-1 font-bold">
-        <span><Required />Indirizzo del servizio</span>
-        <input className="field" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} placeholder="spese-viaggi.nome.workers.dev" value={url} onChange={(e) => setUrl(e.target.value)} />
-      </label>
+    <div className="grid gap-4">
+      <p>Paghi con l'iPhone e trovi la spesa nel viaggio in corso, da confermare.</p>
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>Tocca <b>Attiva</b>.</li>
+        <li>Segui i passi per preparare l'iPhone, una volta sola.</li>
+      </ol>
+      <p className="text-[15px] text-soft">
+        Negozio, importo e data passano dal servizio online di chi pubblica questa app, che tecnicamente può leggerli. Si cancellano appena l'app li salva, o dopo 30 giorni. I viaggi restano solo su questo dispositivo.
+      </p>
       <p role="alert" className="text-err empty:hidden">{warning}</p>
+      <details className="rounded-2xl bg-lav p-3.5">
+        <summary className="cursor-pointer font-bold text-main">Ho già un codice</summary>
+        <form className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); reuse() }}>
+          <label className="grid gap-1 font-bold">
+            <span><Required />Codice personale</span>
+            <input className="field" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={100} value={code} onChange={(e) => setCode(e.target.value)} />
+          </label>
+          <label className="grid gap-1 font-bold">
+            <span><Required />Indirizzo del servizio</span>
+            <input className="field" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} value={url} onChange={(e) => setUrl(e.target.value)} />
+          </label>
+          <button className="btn justify-self-start bg-white" disabled={busy}>Collega</button>
+        </form>
+      </details>
       <div className="flex justify-end gap-2.5">
-        <button type="button" className="btn" onClick={onClose}>Chiudi</button>
-        <button className="btn-main" disabled={busy}>Collega</button>
+        <button className="btn" onClick={onClose}>Chiudi</button>
+        <button className="btn-main" disabled={busy} onClick={() => void run(activate)}>Attiva</button>
       </div>
-    </form>
+    </div>
   )
 }
 
-function Connected({ onClose }: { onClose: () => void }) {
+function Connected({ guide, onClose }: { guide: boolean; onClose: () => void }) {
   const { link, busy, error, checked, outside, unread } = useCloud()
   const [sure, setSure] = useState(false)
   const remove = (id: string) => void discard([id]).catch((e) => toastError(e, 'Non eliminato. Riprova.'))
@@ -92,7 +99,8 @@ function Connected({ onClose }: { onClose: () => void }) {
           <List rows={unread.map((r) => ({ id: r.id, title: r.testo, detail: '' }))} onRemove={remove} />
         </section>
       )}
-      <Guide url={link!.url} code={link!.code} />
+      {sure && <p className="text-[15px] text-soft">Copia prima il codice se vuoi ricollegarti. Elimina anche l'automazione in Comandi Rapidi, altrimenti il telefono continua a inviare i pagamenti.</p>}
+      <Guide url={link!.url} code={link!.code} open={guide} />
       <div className="flex flex-wrap justify-end gap-2.5">
         <button className="btn-del mr-auto" onClick={() => (sure ? disconnect() : setSure(true))}>{sure ? 'Conferma: scollega' : 'Scollega'}</button>
         <button className="btn-main" onClick={onClose}>Chiudi</button>
@@ -112,8 +120,8 @@ const List = ({ rows, onRemove }: { rows: { id: string; title: string; detail: s
   </ul>
 )
 
-const Guide = ({ url, code }: { url: string; code: string }) => (
-  <details className="rounded-2xl bg-lav p-3.5">
+const Guide = ({ url, code, open }: { url: string; code: string; open: boolean }) => (
+  <details className="rounded-2xl bg-lav p-3.5" open={open}>
     <summary className="cursor-pointer font-bold text-main">Come preparare l'iPhone</summary>
     <ol className="mt-2.5 list-decimal space-y-2 pl-5">
       <li>In <b>Comandi Rapidi</b> crea un'automazione, cerca <b>Wallet</b> e aggiungi l'evento che scatta quando avvicini una carta. Scegli la tua carta.</li>
@@ -124,6 +132,6 @@ const Guide = ({ url, code }: { url: string; code: string }) => (
       <li>Aggiungi il campo di testo <b>testo</b> e come valore scegli la variabile <b>Testo</b> con l'icona gialla. Non scriverla a mano.</li>
       <li>Premi <b>▶</b>, torna qui e tocca <b>Controlla ora</b>: deve arrivare una riga con la data.</li>
     </ol>
-    <p className="mt-2.5">Collega un solo dispositivo: il primo che controlla ritira i pagamenti. Carta fisica e contanti si scrivono in chat.</p>
+    <p className="mt-2.5">Il codice vale come una password: non condividerlo. Usalo su un solo dispositivo, dall'icona nella Home: il primo che controlla ritira i pagamenti. Carta fisica e contanti si scrivono in chat.</p>
   </details>
 )
